@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oyaa – socials</title>
+<meta name="description" content="Oyaa: Blood Strike clips, Discord, and my Alejandrawr top-up code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#000; --dim:#2e2e2e; --text:#f4f4f4; --soft:#c4c4c4; --red:#ff1f3d; --line:#262626; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--bg); }
+  body {
+    font-family: "Big Shoulders Display", "Arial Narrow", sans-serif;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+  canvas#spectrum {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    width: 100%; height: 38vh;
+    pointer-events: none; opacity: .4;
+  }
+  main {
+    position: relative; z-index: 1;
+    max-width: 70rem;
+    padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 6vw, 5rem) 30vh;
+  }
+  .wordmark { font-weight: 500; font-size: 1.1rem; letter-spacing: .12em; color: var(--red); }
+  .bio {
+    font-weight: 500; font-size: clamp(1.25rem, 3vw, 1.7rem); line-height: 1.25;
+    color: var(--soft); max-width: 30rem; margin: .75rem 0 2.5rem;
+  }
+
+  ul { list-style: none; padding: 0; }
+  a.line {
+    display: flex; align-items: baseline; gap: .9rem; flex-wrap: wrap;
+    font-weight: 800;
+    font-size: clamp(2rem, 8vw, 8rem);
+    line-height: .95;
+    text-transform: uppercase;
+    color: var(--dim);
+    text-decoration: none;
+    transition: color .25s ease, text-shadow .25s ease;
+  }
+  a.line .handle {
+    font-weight: 500; font-size: clamp(.75rem, 3vw, 1.4rem); white-space: nowrap;
+    text-transform: none; letter-spacing: .02em;
+    opacity: 0; transform: translateX(-.5rem);
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  a.line.on { color: var(--red); text-shadow: 3px 0 rgba(255,255,255,.18), -3px 0 rgba(0,229,255,.18); }
+  a.line.on .handle { opacity: 1; transform: none; color: var(--text); }
+  a:focus-visible { outline: 2px solid var(--red); outline-offset: 6px; }
+
+  section { margin-top: clamp(3.5rem, 9vw, 6rem); max-width: 40rem; }
+  h2 { font-weight: 800; font-size: clamp(2rem, 6vw, 3rem); line-height: 1; text-transform: uppercase; }
+
+
+  dl { margin-top: 1.25rem; border-top: 1px solid var(--line); }
+  dl div { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--line); }
+  dt { color: var(--red); font-weight: 800; font-size: 1.15rem; }
+  dd { color: var(--soft); font-weight: 500; font-size: 1.15rem; line-height: 1.3; }
+  .code { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; padding: 1rem 1.25rem; border: 2px solid var(--red); }
+  .code p { font-weight: 500; font-size: 1.2rem; color: var(--soft); flex: 1 1 10rem; }
+  .code strong { display: block; font-weight: 800; font-size: clamp(2.5rem, 9vw, 3.5rem); line-height: 1; color: var(--red); letter-spacing: .06em; }
+  .copy { font: inherit; font-weight: 800; font-size: 1.1rem; text-transform: uppercase; padding: .6rem 1.2rem; background: transparent; color: var(--text); border: 2px solid var(--text); cursor: pointer; }
+  .copy:hover { background: var(--text); color: #000; }
+  .copy:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+  .blurb { margin-top: 1rem; color: var(--soft); font-weight: 500; font-size: 1.25rem; line-height: 1.3; }
+  .note { margin-top: 1rem; color: #8a8a8a; font-weight: 500; font-size: 1rem; }
+  .order {
+    display: inline-block; margin-top: 1.5rem; padding: .7rem 1.4rem;
+    background: var(--red); color: #000; font-weight: 800; font-size: 1.25rem;
+    text-decoration: none; text-transform: uppercase;
+  }
+  .order:hover { background: var(--text); }
+  .order:focus-visible { outline-color: var(--text); }
+
+  @media (prefers-reduced-motion: reduce) { a.line, a.line .handle { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="spectrum" aria-hidden="true"></canvas>
+<main>
+  <div class="wordmark">OYAA</div>
+  <!-- Edit this line to say what you want -->
+  <p class="bio">Blood Strike player and creator. Clips on TikTok, tips to keep them sharp, and an Alejandrawr code for top-ups.</p>
+
+  <!-- Edit each href and handle. Delete any <li> you don't use. -->
+  <ul id="lines">
+    <li><a class="line" href="https://www.tiktok.com/@jwuieee.1">TikTok <span class="handle">@jwuieee.1</span></a></li>
+    <li><a class="line" href="https://discord.gg/YOURINVITE">Discord <span class="handle">_oya3</span></a></li>
+    <li><a class="line" href="https://www.youtube.com/@nfamoyaa">YouTube <span class="handle">@nfamoyaa</span></a></li>
+    <li><a class="line" href="https://alejandrawr.ph/?codx=OYAA">Alejandrawr <span class="handle">Top-up store · code OYAA</span></a></li>
+    <li><a class="line" href="https://bloodmethod.site">Bloodmethod <span class="handle">Anti-low quality for TikTok</span></a></li>
+  </ul>
+
+  <section>
+    <h2>Bloodmethod</h2>
+    <p class="blurb">Stop TikTok from crushing your video quality. Bloodmethod shows you how to upload clips that stay sharp.</p>
+    <a class="order" href="https://bloodmethod.site">Open bloodmethod.site</a>
+  </section>
+
+  <section>
+    <h2>Top up with Alejandrawr</h2>
+    <!-- Edit these rows to match the store -->
+    <dl>
+      <div><dt>What it is</dt><dd>Alejandrawr is a game top-up store. I'm an affiliate, so I don't run it.</dd></div>
+      <div><dt>Payment</dt><dd>Payment methods are shown at checkout on Alejandrawr.</dd></div>
+      <div><dt>How to order</dt><dd>Open the store, pick your amount, enter your player ID, add code OYAA and pay. Order problems go to Alejandrawr support.</dd></div>
+    </dl>
+    <div class="code">
+      <p>Use code at checkout for your top-up<strong>OYAA</strong></p>
+      <button class="copy" id="copy" type="button">Copy code</button>
+    </div>
+    <a class="order" href="https://alejandrawr.ph/?codx=OYAA">Order now</a>
+    <p class="note">Affiliate disclosure: I may earn a commission when you use my code OYAA.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Copy the creator code */
+  var copy = document.getElementById("copy");
+  copy.addEventListener("click", function () {
+    function done() { copy.textContent = "Copied"; setTimeout(function () { copy.textContent = "Copy code"; }, 1600); }
+    if (navigator.clipboard) { navigator.clipboard.writeText("OYAA").then(done, done); } else { done(); }
+  });
+
+  /* Lyric-style highlight: one line lit at a time, auto-advancing until you point at the list */
+  var lines = Array.prototype.slice.call(document.querySelectorAll("a.line"));
+  var list = document.getElementById("lines");
+  var active = 0, paused = false;
+  function light(i) {
+    active = i;
+    lines.forEach(function (l, n) { l.classList.toggle("on", n === i); });
+  }
+  light(0);
+  lines.forEach(function (l, n) {
+    l.addEventListener("mouseenter", function () { paused = true; light(n); });
+    l.addEventListener("focus", function () { paused = true; light(n); });
+  });
+  list.addEventListener("mouseleave", function () { paused = false; });
+  list.addEventListener("focusout", function () { paused = false; });
+  if (!reduce) {
+    setInterval(function () { if (!paused) light((active + 1) % lines.length); }, 2200);
+  }
+
+  /* Glitch spectrum along the bottom edge */
+  var c = document.getElementById("spectrum");
+  var ctx = c.getContext("2d");
+  var BARS = 56, glitch = 0, glitchY = 0, glitchH = 0, glitchDX = 0, t = 0, w, h;
+  function size() {
+    var d = window.devicePixelRatio || 1;
+    w = c.clientWidth; h = c.clientHeight;
+    c.width = w * d; c.height = h * d;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  size(); window.addEventListener("resize", size);
+
+  function draw() {
+    t += 0.035;
+    ctx.clearRect(0, 0, w, h);
+    var bw = w / BARS;
+    for (var i = 0; i < BARS; i++) {
+      var v = 0.5 + 0.28 * Math.sin(t * 1.3 + i * 0.35) + 0.22 * Math.sin(t * 2.1 + i * 0.9);
+      v = Math.max(0.05, v * (reduce ? 1 : 0.55 + 0.45 * Math.random()));
+      var bh = v * h * 0.9;
+      ctx.fillStyle = i % 7 === Math.floor(t) % 7 ? "#ff1f3d" : "#3a0710";
+      ctx.fillRect(i * bw + 1, h - bh, bw - 3, bh);
+    }
+    if (!reduce) {
+      if (glitch === 0 && Math.random() < 0.012) {
+        glitch = 6; glitchY = Math.random() * h * 0.7; glitchH = 10 + Math.random() * 30;
+        glitchDX = (Math.random() - 0.5) * 60;
+      }
+      if (glitch > 0) {
+        var d = window.devicePixelRatio || 1;
+        ctx.drawImage(c, 0, glitchY * d, c.width, glitchH * d, glitchDX, glitchY, w, glitchH);
+        glitch--;
+      }
+      requestAnimationFrame(draw);
+    }
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
