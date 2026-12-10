@@ -1,0 +1,18 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "oyaa-visit-counter",
+	"main": "./counter-worker.js",
+	"compatibility_date": "2026-12-10",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "oyaa-visit-counter",
+			"database_id": "3a11ed4c-49af-4651-805c-da39fd79bdb4"
+		},
+		{
+			"binding": "oyaa_visit_counter",
+			"database_name": "oyaa-visit-counter",
+			"database_id": "3a11ed4c-49af-4651-805c-da39fd79bdb4"
+		}
+	]
+}

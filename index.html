@@ -77,6 +77,14 @@
   }
   .order:hover { background: var(--text); }
   .order:focus-visible { outline-color: var(--text); }
+  .visitor-count {
+    position: fixed; z-index: 3; top: 1.25rem; right: clamp(1rem, 4vw, 4rem);
+    display: grid; grid-template-columns: auto auto; align-items: baseline; gap: .2rem .65rem;
+    padding: .65rem .85rem; border: 1px solid var(--line); background: rgba(0,0,0,.88);
+    color: var(--soft); font-size: .95rem;
+  }
+  .visitor-count strong { color: var(--red); font-size: 1.35rem; text-align: right; }
+  .visitor-count .count-status { grid-column: 1 / -1; color: #888; font-size: .75rem; text-align: right; }
 
   @media (prefers-reduced-motion: reduce) { a.line, a.line .handle { transition: none; } }
 </style>
@@ -105,11 +113,9 @@
   </section>
 
   <section>
-    <h2>Top up with Alejandrawr</h2>
+    <h2>Top up with Alejandrawr to get up to 5% OFF discount on all games!</h2>
     <!-- Edit these rows to match the store -->
     <dl>
-      <div><dt>What it is</dt><dd>Alejandrawr is a game top-up store. I'm an affiliate, so I don't run it.</dd></div>
-      <div><dt>Payment</dt><dd>Payment methods are shown at checkout on Alejandrawr.</dd></div>
       <div><dt>How to order</dt><dd>Open the store, pick your amount, enter your player ID, add code OYAA and pay. Order problems go to Alejandrawr support.</dd></div>
     </dl>
     <div class="code">
@@ -119,6 +125,11 @@
     <a class="order" href="https://alejandrawr.ph/?codx=OYAA" target="_blank" rel="noopener noreferrer">Top-up now</a>
   </section>
 </main>
+<footer class="visitor-count" aria-label="Website visits">
+  <span>VISITS</span>
+  <strong id="page-views">—</strong>
+  <span class="count-status" id="counter-status" role="status" aria-live="polite">Counter not connected</span>
+</footer>
 
 <script>
 (function () {
@@ -190,6 +201,26 @@
   size();
   window.addEventListener("resize", function () { size(); if (reduce) draw(0); });
   if (reduce) draw(0); else requestAnimationFrame(draw);
+
+  var counterEndpoint = "https://oyaa-visit-counter.oyaabol-1213.workers.dev";
+  var pageViews = document.getElementById("page-views");
+  var counterStatus = document.getElementById("counter-status");
+  if (counterEndpoint) {
+    fetch(counterEndpoint.replace(/\/+$/, "") + "/view", { method: "POST", cache: "no-store" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("Counter service returned " + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        if (!Number.isSafeInteger(data.pageViews) || data.pageViews < 0) throw new Error("Invalid counter response");
+        pageViews.textContent = data.pageViews.toLocaleString();
+        counterStatus.textContent = "total visits";
+      })
+      .catch(function (error) {
+        console.error("Could not load the website page-view count:", error);
+        counterStatus.textContent = "Count unavailable";
+      });
+  }
 })();
 </script>
 </body>
