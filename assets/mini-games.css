@@ -1,0 +1,36 @@
+#mg{width:min(440px,100%);font-family:'Bebas Neue','Big Shoulders Display',Impact,sans-serif;color:#fff}
+#mg h2{margin:0 0 10px;font-size:34px;font-weight:400;letter-spacing:.08em}
+.mg-tabs{display:flex;gap:8px;margin-bottom:10px}
+.mg-tabs button,.mg-play,#mg-close,.sc-btns button{font:inherit;letter-spacing:.06em;color:#fff;background:#0a0a0a;border:1px solid #333;padding:9px 12px;cursor:pointer;transition:.15s}
+.mg-tabs button{flex:1;font-size:18px}
+.mg-tabs button:hover,.mg-play:hover,#mg-close:hover,.sc-btns button:hover{border-color:#ff1f44;color:#ff1f44}
+.mg-tabs button.on{border-color:#ff1f44;background:#ff1f44;color:#000}
+.mg-pv{border:1px solid #333;background:#050505;padding:22px;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;animation:mgIn .35s ease}
+@keyframes mgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.mg-pv h3{margin:0;font-size:54px;font-weight:400;line-height:.95;color:#ff1f44}
+.mg-pv p{margin:8px 0 0;font:15px/1.4 system-ui,sans-serif;color:#aaa;letter-spacing:0}
+.mg-pv small{font-size:18px;color:#777}
+.mg-play{background:#ff1f44;color:#000;border-color:#ff1f44;font-size:24px;padding:10px}
+.mg-play:hover{background:#fff;border-color:#fff;color:#000}
+#mg-modal{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0);backdrop-filter:blur(0);transition:.3s}
+#mg-modal.in{background:rgba(0,0,0,.82);backdrop-filter:blur(6px)}
+.mg-box{width:min(920px,95vw);background:#050505;border:1px solid #ff1f44;box-shadow:0 0 60px rgba(255,31,68,.25);transform:scale(.3);opacity:0;transition:transform .32s cubic-bezier(.2,.9,.3,1.2),opacity .25s}
+#mg-modal.in .mg-box{transform:none;opacity:1}
+.mg-head{display:flex;align-items:center;gap:14px;padding:8px 12px;border-bottom:1px solid #222;font-size:24px}
+.mg-head b{font-weight:400;color:#ff1f44;flex:1}
+#mg-close{padding:5px 12px;font-size:18px}
+#mg-stage canvas{display:block;width:100%;height:auto;background:#000;touch-action:none}
+.sc{padding:26px 22px 30px;text-align:center;min-height:420px;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center}
+.sc-top{display:flex;justify-content:space-between;width:100%;font-size:24px;color:#aaa}
+.bar{width:100%;height:6px;background:#1a1a1a}.bar i{display:block;height:100%;width:100%;background:#ff1f44}
+#sc-tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:70px}
+#sc-tiles.bad{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tile{width:clamp(36px,8vw,56px);height:clamp(46px,10vw,68px);display:grid;place-items:center;border:1px solid #ff1f44;font-size:clamp(28px,6vw,44px);background:#0b0b0b;animation:mgIn .3s backwards}
+#sc-hint{font-size:26px;letter-spacing:.3em;color:#777;min-height:30px}
+#sc-in{width:min(360px,100%);background:#000;border:1px solid #444;color:#fff;font:30px 'Bebas Neue','Big Shoulders Display',Impact,sans-serif;letter-spacing:.2em;text-align:center;padding:8px;text-transform:uppercase;outline:none}
+#sc-in:focus{border-color:#ff1f44}
+.sc-btns{display:flex;gap:10px}.sc-btns button{font-size:20px}
+#sc-msg{min-height:36px;font-size:28px;color:#ff1f44}
+@media(max-width:860px){#mg{width:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
