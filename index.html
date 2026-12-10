@@ -27,10 +27,14 @@
     max-width: 70rem;
     padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 6vw, 5rem) clamp(3rem, 8vw, 6rem);
   }
-  .wordmark { font-weight: 500; font-size: 1.1rem; letter-spacing: .12em; color: var(--red); }
+  .wordmark {
+    width: clamp(14rem, 22vw, 18rem); max-width: 100%; aspect-ratio: 3.35; overflow: hidden;
+    font-weight: 500; font-size: 1.1rem; letter-spacing: .12em; color: var(--red);
+  }
+  .wordmark img { display: block; width: 130.5%; max-width: none; height: auto; transform: translate(-16.3%, -35%); }
   .bio {
     font-weight: 500; font-size: clamp(1.25rem, 3vw, 1.7rem); line-height: 1.25;
-    color: var(--soft); max-width: 30rem; margin: .75rem 0 2.5rem;
+    color: var(--soft); max-width: 30rem; margin: .25rem 0 .75rem;
   }
 
   ul { list-style: none; padding: 0; }
@@ -77,23 +81,131 @@
   }
   .order:hover { background: var(--text); }
   .order:focus-visible { outline-color: var(--text); }
+  .clip-showcase {
+    width: 100vw; margin: 1.5rem 0 0 calc(-1 * clamp(1.25rem, 6vw, 5rem));
+  }
+  .clip-description {
+    margin: 0; padding: 0 clamp(1.25rem, 6vw, 5rem) .75rem;
+    color: var(--soft); font-size: clamp(1rem, 2vw, 1.2rem);
+  }
+  .clip-marquee { overflow: hidden; }
+  .clip-track { display: flex; width: max-content; animation: clip-scroll 52s linear infinite; }
+  .clip-marquee:hover .clip-track,
+  .clip-marquee:focus-within .clip-track,
+  .clip-marquee.is-paused .clip-track { animation-play-state: paused; }
+  .clip-group { display: flex; gap: .4rem; padding: .4rem 0; }
+  .clip-card {
+    position: relative; flex: 0 0 clamp(18rem, 26vw, 26rem); padding: 0;
+    overflow: hidden; border: 0; background: #080808;
+    cursor: pointer; transition: transform .2s ease, border-color .2s ease;
+  }
+  .clip-card:hover { z-index: 1; transform: scale(1.04); }
+  .clip-card:focus-visible { z-index: 1; outline: 2px solid var(--red); outline-offset: 3px; }
+  .clip-preview {
+    display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+    background: transparent;
+  }
+  .clip-dialog {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh;
+    max-width: none; max-height: none; margin: 0; padding: 0; overflow: hidden;
+    border: 0; background: transparent; color: var(--text);
+  }
+  .clip-dialog[open] { display: grid; place-items: center; }
+  .clip-dialog::backdrop { background: rgba(0,0,0,.86); }
+  .clip-player {
+    display: block; width: auto; height: auto; max-width: min(90vw, 58rem);
+    max-height: 88vh; max-height: 88dvh; object-fit: contain; background: transparent;
+  }
+  .clip-dialog[open] .clip-player { animation: clip-dialog-in .24s cubic-bezier(.2,.8,.2,1) both; }
+  .clip-close {
+    position: absolute; top: .75rem; right: .75rem; padding: .25rem .55rem;
+    border: 0; background: rgba(0,0,0,.7); color: var(--text);
+    font: 800 1.5rem "Big Shoulders Display", sans-serif; cursor: pointer;
+  }
+  .clip-close:hover { color: var(--red); }
+  .clip-close:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  @keyframes clip-scroll { to { transform: translateX(-50%); } }
+  @keyframes clip-dialog-in {
+    from { opacity: 0; transform: scale(.94); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .chrome-logo {
+    position: fixed; z-index: 2; top: clamp(10.5rem, 19vh, 13rem); right: clamp(2rem, 7vw, 7rem);
+    display: block; width: clamp(17rem, 27vw, 25rem); aspect-ratio: 3.2; overflow: hidden;
+    animation: chrome-hover 6s ease-in-out infinite; transform-style: preserve-3d;
+    filter: drop-shadow(0 1rem 1rem rgba(0,0,0,.7));
+  }
+  .chrome-logo img { display: block; width: 100%; height: auto; transform: translateY(-35%); }
+  @keyframes chrome-hover {
+    0%, 100% { transform: perspective(900px) rotateX(5deg) rotateY(-9deg) translateY(0); }
+    50% { transform: perspective(900px) rotateX(-3deg) rotateY(9deg) translateY(-9px); }
+  }
+  .top-right-widgets {
+    position: fixed; z-index: 4; top: 1.25rem; right: clamp(1rem, 4vw, 4rem);
+    display: flex; align-items: center; gap: .45rem;
+  }
   .visitor-count {
-    position: fixed; z-index: 3; top: 1.25rem; right: clamp(1rem, 4vw, 4rem);
     display: grid; grid-template-columns: auto auto; align-items: baseline; gap: .2rem .65rem;
     padding: .65rem .85rem; border: 1px solid var(--line); background: rgba(0,0,0,.88);
     color: var(--soft); font-size: .95rem;
   }
   .visitor-count strong { color: var(--red); font-size: 1.35rem; text-align: right; }
   .visitor-count .count-status { grid-column: 1 / -1; color: #888; font-size: .75rem; text-align: right; }
+  .music-toggle {
+    display: inline-flex; align-items: center; margin: 0;
+    padding: .35rem .55rem; border: 1px solid var(--line); background: rgba(0,0,0,.9);
+    color: var(--text); font: 800 .9rem "Big Shoulders Display", sans-serif;
+    text-transform: uppercase; cursor: pointer;
+  }
+  .music-toggle:hover { border-color: var(--red); color: var(--red); }
+  .music-toggle:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+  .music-controls { display: flex; align-items: center; gap: .35rem; }
+  .volume-control { position: relative; display: flex; align-items: center; }
+  .volume-toggle {
+    display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0;
+    border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer;
+  }
+  .volume-toggle:hover, .volume-toggle[aria-expanded="true"] { border-color: var(--red); color: var(--red); }
+  .volume-toggle:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  .volume-panel {
+    position: absolute; z-index: 5; top: calc(100% + .45rem); right: 0;
+    display: flex; align-items: center; gap: .45rem; width: 11rem; padding: .55rem .65rem;
+    border: 1px solid var(--line); background: #080808; box-shadow: 0 .5rem 1rem #000b;
+    opacity: 0; visibility: hidden; transform: translateY(-.25rem);
+    transition: opacity .15s ease, transform .15s ease, visibility .15s ease;
+  }
+  .volume-control.open .volume-panel { opacity: 1; visibility: visible; transform: none; }
+  .volume-panel label { color: #888; font-size: .75rem; }
+  .volume-panel input { flex: 1; min-width: 0; accent-color: var(--red); cursor: pointer; }
+  .volume-panel input:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  .volume-panel output { min-width: 2rem; color: var(--soft); font-size: .75rem; text-align: right; }
 
-  @media (prefers-reduced-motion: reduce) { a.line, a.line .handle { transition: none; } }
+  @media (max-width: 900px) {
+    .chrome-logo {
+      top: clamp(10.5rem, 19vh, 13rem); right: clamp(1rem, 6vw, 3rem);
+      width: clamp(16rem, 30vw, 21rem);
+    }
+  }
+  @media (max-width: 520px) {
+    .chrome-logo { top: clamp(11rem, 44vw, 13rem); right: .75rem; width: clamp(9rem, 40vw, 12rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    a.line, a.line .handle { transition: none; }
+    .chrome-logo { animation: none; }
+    .volume-panel { transition: none; }
+    .clip-marquee { overflow-x: auto; }
+    .clip-track { animation: none; }
+    .clip-group-duplicate { display: none; }
+    .clip-card { transition: none; }
+    .clip-dialog[open] .clip-player { animation: none; }
+  }
 </style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <main>
   
-  <div class="wordmark"><h1>OYAA</h1></div>
+  <div class="wordmark"><img src="assets/oyaachrome-watermark.png" alt="OYAA chrome logo"></div>
   <!-- Edit this line to say what you want -->
   <p class="bio">Blood Strike player and creator. Clips on TikTok, tips to keep them sharp, and an Alejandrawr code for top-ups.</p>
 
@@ -105,6 +217,27 @@
     <li><a class="line" href="https://alejandrawr.ph/?codx=OYAA" target="_blank" rel="noopener noreferrer">Alejandrawr <span class="handle">Top-up store · code OYAA</span></a></li>
     <li><a class="line" href="https://bloodmethod.site" target="_blank" rel="noopener noreferrer">Bloodmethod <span class="handle">Anti-low quality for TikTok</span></a></li>
   </ul>
+
+  <div class="clip-showcase">
+    <p class="clip-description">Tutorials, funny moments, and Blood Strike highlights — quick clips from my games.</p>
+    <div class="clip-marquee" role="region" aria-label="Blood Strike video clips">
+      <div class="clip-track">
+        <div class="clip-group">
+          <button class="clip-card" type="button" data-video="https://api-f.streamable.com/api/v1/videos/kzc5an/mp4" aria-label="Play Blood Strike clip"><video class="clip-preview" src="https://api-f.streamable.com/api/v1/videos/kzc5an/mp4" poster="https://cdn-cf-east.streamable.com/image/kzc5an.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></button>
+          <button class="clip-card" type="button" data-video="https://api-f.streamable.com/api/v1/videos/jpsh9d/mp4" aria-label="Play Blood Strike clip"><video class="clip-preview" src="https://api-f.streamable.com/api/v1/videos/jpsh9d/mp4" poster="https://cdn-cf-east.streamable.com/image/jpsh9d.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></button>
+          <button class="clip-card" type="button" data-video="https://api-f.streamable.com/api/v1/videos/qeooqj/mp4" aria-label="Play Blood Strike clip"><video class="clip-preview" src="https://api-f.streamable.com/api/v1/videos/qeooqj/mp4" poster="https://cdn-cf-east.streamable.com/image/qeooqj.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></button>
+          <button class="clip-card" type="button" data-video="https://api-f.streamable.com/api/v1/videos/n6le0o/mp4" aria-label="Play Blood Strike clip"><video class="clip-preview" src="https://api-f.streamable.com/api/v1/videos/n6le0o/mp4" poster="https://cdn-cf-east.streamable.com/image/n6le0o.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></button>
+          <button class="clip-card" type="button" data-video="https://api-f.streamable.com/api/v1/videos/yw0o20/mp4" aria-label="Play Blood Strike clip"><video class="clip-preview" src="https://api-f.streamable.com/api/v1/videos/yw0o20/mp4" poster="https://cdn-cf-east.streamable.com/image/yw0o20.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></button>
+          <button class="clip-card" type="button" data-video="https://api-f.streamable.com/api/v1/videos/mqa3xe/mp4" aria-label="Play Blood Strike clip"><video class="clip-preview" src="https://api-f.streamable.com/api/v1/videos/mqa3xe/mp4" poster="https://cdn-cf-east.streamable.com/image/mqa3xe.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></button>
+          <button class="clip-card" type="button" data-video="https://api-f.streamable.com/api/v1/videos/haj7ca/mp4" aria-label="Play Blood Strike clip"><video class="clip-preview" src="https://api-f.streamable.com/api/v1/videos/haj7ca/mp4" poster="https://cdn-cf-east.streamable.com/image/haj7ca.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <dialog class="clip-dialog" id="clip-dialog" aria-label="Blood Strike clip player">
+    <button class="clip-close" id="clip-close" type="button" aria-label="Close video">×</button>
+    <video class="clip-player" id="clip-player" controls playsinline preload="none"></video>
+  </dialog>
 
   <section>
     <h2>Bloodmethod</h2>
@@ -125,11 +258,30 @@
     <a class="order" href="https://alejandrawr.ph/?codx=OYAA" target="_blank" rel="noopener noreferrer">Top-up now</a>
   </section>
 </main>
-<footer class="visitor-count" aria-label="Website visits">
-  <span>VISITS</span>
-  <strong id="page-views">—</strong>
-  <span class="count-status" id="counter-status" role="status" aria-live="polite">Counter not connected</span>
-</footer>
+<div class="top-right-widgets">
+  <div class="music-controls" role="group" aria-label="Background music controls">
+    <button class="music-toggle" id="music-toggle" type="button" aria-label="Play background music" aria-pressed="false">Play</button>
+    <div class="volume-control" id="volume-control">
+      <button class="volume-toggle" id="volume-toggle" type="button" aria-label="Adjust volume" aria-expanded="false" aria-controls="volume-panel" title="Adjust volume">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M3 9v6h4l5 4V5L7 9H3Z" fill="currentColor"></path>
+          <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+        </svg>
+      </button>
+      <div class="volume-panel" id="volume-panel">
+        <label for="music-volume">Volume</label>
+        <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Background music volume">
+        <output id="music-volume-value" for="music-volume">50%</output>
+      </div>
+    </div>
+  </div>
+  <footer class="visitor-count" aria-label="Website visits">
+    <span>VISITS</span>
+    <strong id="page-views">—</strong>
+    <span class="count-status" id="counter-status" role="status" aria-live="polite">Counter not connected</span>
+  </footer>
+</div>
+<audio id="background-music" src="assets/gdee-alice.mp3" preload="none" loop></audio>
 
 <script>
 (function () {
@@ -205,7 +357,8 @@
   var counterEndpoint = "https://oyaa-visit-counter.oyaabol-1213.workers.dev";
   var pageViews = document.getElementById("page-views");
   var counterStatus = document.getElementById("counter-status");
-  if (counterEndpoint) {
+  var localPreview = window.location.protocol === "file:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+  if (counterEndpoint && !localPreview) {
     fetch(counterEndpoint.replace(/\/+$/, "") + "/view", { method: "POST", cache: "no-store" })
       .then(function (response) {
         if (!response.ok) throw new Error("Counter service returned " + response.status);
@@ -220,6 +373,166 @@
         console.error("Could not load the website page-view count:", error);
         counterStatus.textContent = "Count unavailable";
       });
+  }
+
+  var music = document.getElementById("background-music");
+  var musicToggle = document.getElementById("music-toggle");
+  var volumeControl = document.getElementById("volume-control");
+  var volumeToggle = document.getElementById("volume-toggle");
+  var musicVolume = document.getElementById("music-volume");
+  var musicVolumeValue = document.getElementById("music-volume-value");
+  var activeClip = null;
+  var resumeMusicAfterClip = false;
+  var musicUnavailable = false;
+  function setVolumeOpen(open) {
+    volumeControl.classList.toggle("open", open);
+    volumeToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  function updateMusicToggle() {
+    var playing = !music.paused;
+    musicToggle.textContent = playing ? "Pause" : "Play";
+    musicToggle.setAttribute("aria-label", playing ? "Pause background music" : "Play background music");
+    musicToggle.setAttribute("aria-pressed", playing ? "true" : "false");
+  }
+  function updateMusicVolume() {
+    music.volume = Number(musicVolume.value);
+    musicVolumeValue.textContent = Math.round(music.volume * 100) + "%";
+  }
+  musicVolume.addEventListener("input", updateMusicVolume);
+  updateMusicVolume();
+  volumeToggle.addEventListener("click", function () {
+    setVolumeOpen(!volumeControl.classList.contains("open"));
+  });
+  volumeControl.addEventListener("mouseenter", function () { setVolumeOpen(true); });
+  volumeControl.addEventListener("mouseleave", function () {
+    if (!volumeControl.contains(document.activeElement)) setVolumeOpen(false);
+  });
+  volumeControl.addEventListener("focusin", function () { setVolumeOpen(true); });
+  volumeControl.addEventListener("focusout", function (event) {
+    if (!volumeControl.contains(event.relatedTarget)) setVolumeOpen(false);
+  });
+  music.addEventListener("play", updateMusicToggle);
+  music.addEventListener("pause", updateMusicToggle);
+  music.addEventListener("error", function () {
+    musicUnavailable = true;
+    musicToggle.disabled = true;
+    musicToggle.textContent = "Music unavailable";
+  });
+  musicToggle.addEventListener("click", function () {
+    if (music.paused) {
+      if (activeClip) return;
+      music.play().catch(function (error) {
+        console.error("Could not start background music:", error);
+        musicToggle.textContent = "Music unavailable";
+      });
+    } else {
+      music.pause();
+    }
+  });
+  var clipMarquee = document.querySelector(".clip-marquee");
+  var clipGroup = document.querySelector(".clip-group");
+  var duplicateClipGroup = clipGroup.cloneNode(true);
+  duplicateClipGroup.classList.add("clip-group-duplicate");
+  clipGroup.parentNode.appendChild(duplicateClipGroup);
+  var previewVideos = Array.prototype.slice.call(document.querySelectorAll(".clip-preview"));
+  var clipButtons = Array.prototype.slice.call(document.querySelectorAll(".clip-card"));
+  var clipDialog = document.getElementById("clip-dialog");
+  var clipPlayer = document.getElementById("clip-player");
+  var previewObserver = null;
+  function playPreview(video) {
+    video.play().catch(function (error) {
+      if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
+        console.error("Could not play a muted clip preview:", error);
+      }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    previewObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && !clipDialog.open) {
+          playPreview(entry.target);
+        } else {
+          entry.target.pause();
+        }
+      });
+    }, { rootMargin: "80px", threshold: .1 });
+    previewVideos.forEach(function (video) { previewObserver.observe(video); });
+  } else {
+    previewVideos.forEach(playPreview);
+  }
+  function refreshPreviews() {
+    if (previewObserver) {
+      previewVideos.forEach(function (video) {
+        previewObserver.unobserve(video);
+        previewObserver.observe(video);
+      });
+    } else {
+      previewVideos.forEach(playPreview);
+    }
+  }
+  function finishClip(video) {
+    if (activeClip !== video) return;
+    activeClip = null;
+    musicToggle.disabled = musicUnavailable;
+    var shouldResumeMusic = resumeMusicAfterClip;
+    resumeMusicAfterClip = false;
+    if (shouldResumeMusic) {
+      music.play().catch(function (error) {
+        console.error("Could not resume background music after video:", error);
+      });
+    }
+  }
+  clipButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      clipMarquee.classList.add("is-paused");
+      previewVideos.forEach(function (video) { video.pause(); });
+      resumeMusicAfterClip = !music.paused;
+      activeClip = clipPlayer;
+      musicToggle.disabled = true;
+      music.pause();
+      var preview = button.querySelector(".clip-preview");
+      clipPlayer.poster = preview.poster;
+      clipPlayer.src = button.getAttribute("data-video");
+      clipPlayer.volume = 0.5;
+      clipPlayer.load();
+      clipDialog.showModal();
+      clipPlayer.play().catch(function (error) {
+        if (error.name === "NotAllowedError") return;
+        if (error.name !== "AbortError") {
+          console.error("Could not play the selected video:", error);
+        }
+        finishClip(clipPlayer);
+      });
+    });
+  });
+  clipPlayer.addEventListener("play", function () {
+    if (!activeClip) resumeMusicAfterClip = !music.paused;
+    activeClip = clipPlayer;
+    musicToggle.disabled = true;
+    music.pause();
+  });
+  clipPlayer.addEventListener("ended", function () { finishClip(clipPlayer); });
+  clipPlayer.addEventListener("error", function () { finishClip(clipPlayer); });
+  document.getElementById("clip-close").addEventListener("click", function () { clipDialog.close(); });
+  clipDialog.addEventListener("click", function (event) {
+    if (event.target === clipDialog) clipDialog.close();
+  });
+  clipDialog.addEventListener("close", function () {
+    clipPlayer.pause();
+    clipPlayer.removeAttribute("src");
+    clipPlayer.removeAttribute("poster");
+    clipPlayer.load();
+    finishClip(clipPlayer);
+    clipMarquee.classList.remove("is-paused");
+    refreshPreviews();
+  });
+  if (!localPreview) {
+    music.play().catch(function (error) {
+      if (error.name !== "NotAllowedError") {
+        console.error("Could not autoplay background music:", error);
+        musicToggle.textContent = "Music unavailable";
+      }
+    });
   }
 })();
 </script>
