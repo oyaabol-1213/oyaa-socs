@@ -73,7 +73,7 @@
   canvas#snow {
     position: fixed; inset: 0;
     width: 100%; height: 100%;
-    pointer-events: none; opacity: .7;
+    pointer-events: none; z-index: 3;
   }
   main {
     position: relative; z-index: 1;
@@ -85,12 +85,24 @@
       display: grid; grid-template-columns: minmax(0, 1fr) 440px;
       gap: 0 clamp(3rem, 6vw, 6rem);
     }
-    main > :not(.mini-games):not(.clip-dialog) { grid-column: 1; }
-    main > .mini-games {
-      grid-column: 2; grid-row: 3; align-self: start; justify-self: end;
-      position: relative; z-index: 1;
-    }
+    main > :not(.side):not(.clip-dialog) { grid-column: 1; }
+    main > .side { grid-column: 2; grid-row: 1 / span 3; align-self: start; justify-self: end; width: 440px; padding-top: 4.5rem; }
   }
+  .side { min-width: 0; margin-top: 2rem; }
+  @media (min-width: 1050px) { .side { margin-top: 0; } }
+  .lyrics { display: flex; flex-direction: column; height: 18rem; margin-bottom: 16px; border: 1px solid #333; background: #050505; }
+  .ly-head { display: flex; align-items: center; gap: .4rem; padding: .5rem .7rem; border-bottom: 1px solid var(--line); }
+  .ly-head b { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ly-head button { font: inherit; font-size: .85rem; color: var(--soft); background: #0a0a0a; border: 1px solid #333; padding: .1rem .45rem; cursor: pointer; }
+  .ly-list { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: .8rem 1rem; text-align: center; }
+  .ly-list { scrollbar-width: none; }
+  .ly-list::-webkit-scrollbar { display: none; }
+  .ly-list p { padding: .25rem 0; font-size: 1.35rem; line-height: 1.15; color: #555; transition: color .2s, font-size .2s; }
+  .ly-list p.on { color: var(--red); font-weight: 800; font-size: 1.8rem; }
+  .side #mg h2 { font-size: 26px; }
+  .side .mg-pv { min-height: 0; padding: 16px; gap: 10px; }
+  .side .mg-pv h3 { font-size: 40px; }
+
   .wordmark {
     width: clamp(14rem, 22vw, 18rem); max-width: 100%; aspect-ratio: 3.35; overflow: hidden;
     font-weight: 500; font-size: 1.1rem; letter-spacing: .12em; color: var(--red);
@@ -256,6 +268,11 @@
   .music-next:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
   .music-next:disabled { opacity: .45; cursor: default; }
   .music-controls { display: flex; align-items: center; gap: .35rem; }
+  .snow-toggle { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 1px solid var(--line); background: #000; color: #555; cursor: pointer; }
+  .snow-toggle[aria-pressed="true"] { color: #fff; }
+  .snow-toggle:hover { border-color: var(--red); }
+  .snow-toggle:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  .snow-toggle svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
   .github-link {
     position: relative; display: grid; place-items: center; width: 2rem; height: 2rem;
     border: 1px solid var(--line); color: var(--text); text-decoration: none;
@@ -362,12 +379,20 @@
     <li><a class="line" href="https://alejandrawr.ph/?codx=OYAA" target="_blank" rel="noopener noreferrer">Alejandrawr <span class="handle">Top-up store · code OYAA</span></a></li>
   </ul>
 
+  <div class="side">
+  <div class="lyrics" id="lyrics" role="region" aria-label="Lyrics">
+    <div class="ly-head"><b id="ly-title">Lyrics</b>
+      <button type="button" id="ly-late" title="Lyrics are too early">−0.5s</button>
+      <button type="button" id="ly-early" title="Lyrics are too late">+0.5s</button></div>
+    <div class="ly-list" id="ly-list"></div>
+  </div>
   <!-- MINI GAMES SECTION -->
   <section id="mg" class="mini-games" aria-label="Mini Games">
     <h2>MINI GAMES for you if you are bored</h2>
     <div class="mg-tabs"></div>
     <div class="mg-pv"></div>
   </section>
+  </div>
 
   <div class="clip-showcase">
     <p class="clip-description">Tutorials, funny moments, and Blood Strike highlights — quick clips from my games.</p>
@@ -423,6 +448,9 @@
 </div>
 <div class="top-right-widgets">
   <div class="music-controls" role="group" aria-label="Background music controls">
+    <button class="snow-toggle" id="snow-toggle" type="button" aria-pressed="true" aria-label="Snow effect" title="Turn snow off">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 3.500l3 3 3-3M9 20.5l3-3 3 3M3.2 11l4.1-1.1L6.2 5.800M17.800 18.200l-1.100-4.100 4.100-1.100M6.2 18.2l1.1-4.1L3.2 13M20.8 11l-4.1-1.1 1.1-4.1"/></svg>
+    </button>
     <a class="github-link" href="https://github.com/oyaabol-1213/oyaa-viz" target="_blank" rel="noopener noreferrer" aria-label="oyaa-viz on Spicetify">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.56v-2.2c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.73-1.55-2.58-.29-5.29-1.29-5.29-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.4-2.72 5.38-5.3 5.67.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"></path>
@@ -450,7 +478,7 @@
     <span class="count-status" id="counter-status" role="status" aria-live="polite">Counter not connected</span>
   </footer>
 </div>
-<audio id="background-music" src="assets/gdee-alice.mp3" preload="none"></audio>
+<audio id="background-music" src="assets/music/gdee-alice.mp3" preload="none"></audio>
 
 <script>
 (function () {
@@ -483,47 +511,6 @@
     setInterval(function () { if (!paused) light((active + 1) % lines.length); }, 2200);
   }
 
-  /* Falling snow */
-  var c = document.getElementById("snow");
-  var ctx = c.getContext("2d");
-  var flakes = [], w, h, last = 0;
-  function size() {
-    var d = Math.min(window.devicePixelRatio || 1, 2);
-    w = c.clientWidth; h = c.clientHeight;
-    c.width = w * d; c.height = h * d;
-    ctx.setTransform(d, 0, 0, d, 0, 0);
-    flakes = [];
-    for (var i = 0; i < 90; i++) {
-      flakes.push({
-        x: Math.random() * w, y: Math.random() * h,
-        radius: 1 + Math.random() * 2.5, speed: 18 + Math.random() * 35,
-        drift: (Math.random() - 0.5) * 16
-      });
-    }
-  }
-  function draw(now) {
-    var delta = Math.min((now - last) / 1000, 0.05);
-    last = now;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "rgba(240, 249, 255, .8)";
-    flakes.forEach(function (flake) {
-      ctx.beginPath();
-      ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-      ctx.fill();
-      if (!reduce) {
-        flake.x += flake.drift * delta;
-        flake.y += flake.speed * delta;
-        if (flake.y > h) { flake.y = -flake.radius; flake.x = Math.random() * w; }
-        if (flake.x < 0) flake.x = w;
-        if (flake.x > w) flake.x = 0;
-      }
-    });
-    if (!reduce) requestAnimationFrame(draw);
-  }
-  size();
-  window.addEventListener("resize", function () { size(); if (reduce) draw(0); });
-  if (reduce) draw(0); else requestAnimationFrame(draw);
-
   var counterEndpoint = "https://oyaa-visit-counter.oyaabol-1213.workers.dev";
   var pageViews = document.getElementById("page-views");
   var counterStatus = document.getElementById("counter-status");
@@ -547,7 +534,7 @@
 
   var music = document.getElementById("background-music");
   var musicTracks = [
-    "assets/music/GDEE - Alice.mp3",
+    "assets/music/gdee-alice.mp3",
     "assets/music/GDEE - Loving-Loving (Sa Piling Mo) ft. Uncl Choi (Official Lyric Visualizer).mp3",
     "assets/music/6cyclemind - Upside Down (Lyrics).mp3",
     "assets/music/Bawat Piyesa (Secret Verse Ver.) (feat. syd hartha).mp3",
@@ -804,5 +791,259 @@
 })();
 </script>
 <script src="assets/mini-games.js"></script>
+<script>
+(function(){
+var c=document.getElementById('snow'),x=c.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var on=true,raf=0,running=false,fadeTimer=0;try{on=localStorage.getItem('oyaa-snow')!=='off'}catch(e){}
+var STEP=4,MAX=14,W,H,flakes=[],balls=[],piles=[],push=null,grab=null,store=0,mouse={x:-999,y:-999,vx:0},last=0;
+var ledges=[].map.call(document.querySelectorAll('#lines a.line'),function(a){return{a:a,h:[],x:0,y:0,w:0}});
+function size(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+ flakes=[];for(var i=0;i<110;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2,s:18+Math.random()*35,d:(Math.random()-.5)*16,px:0})}
+/* put each ledge exactly on top of the letters of each link word */
+function measure(){ledges.forEach(function(l){
+ var t=l.a.firstChild,r=document.createRange(),s=getComputedStyle(l.a),word=t.textContent.trim().toUpperCase();
+ r.setStart(t,0);r.setEnd(t,t.textContent.trim().length);var b=r.getBoundingClientRect();
+ x.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;var m=x.measureText(word);
+ /* the drawn ink of the letters, not their text box */
+ l.x=b.left-(m.actualBoundingBoxLeft||0);l.w=(m.actualBoundingBoxRight+m.actualBoundingBoxLeft)||b.width;l.y=b.top+(m.fontBoundingBoxAscent-m.actualBoundingBoxAscent||b.height*.12)+2;
+ var n=Math.ceil(l.w/STEP);if(l.h.length!==n){l.h=[];for(var i=0;i<n;i++)l.h.push(5+Math.sin(i*.19)*1.5+Math.random())}
+})}
+/* cursor = shovel: the ball sits in front of it and only moves while the cursor moves */
+var solids='#lines a.line,.wordmark,.bio,.lyrics,#mg,.clip-card,.top-right-widgets a,.top-right-widgets button,.visitor-count,section h2,section p,.order,.code';
+var vel={x:0,y:0,t:0},css=document.createElement('style');
+css.textContent='.snow-grab,.snow-grab *{cursor:grab!important}.snow-hold,.snow-hold *{cursor:grabbing!important;user-select:none!important}';document.head.appendChild(css);
+function take(l,px,span){var i=Math.floor((px-l.x)/STEP),got=0;
+ for(var k=i-span;k<=i+span;k++)if(l.h[k]>.6){got+=(l.h[k]-.6)*STEP;l.h[k]=.6}return got}
+function ballAt(px,py){if(!on)return;for(var i=balls.length-1;i>=0;i--){var b=balls[i];if(Math.hypot(px-b.x,py-b.y)<Math.max(14,rad(b.v)+3))return b}}
+/* the visible part of a thing: the word or the text lines, never the empty rest of its row */
+function boxes(e){
+ var l=ledges.filter(function(o){return o.a===e})[0];
+ if(l)return[{left:l.x,right:l.x+l.w,top:l.y,bottom:e.getBoundingClientRect().bottom,width:l.w}];
+ if(e.matches('.bio,section h2,section p')){var g=document.createRange();g.selectNodeContents(e);return[].slice.call(g.getClientRects())}
+ return[e.getBoundingClientRect()];
+}
+function touching(e,px,py,r){return boxes(e).filter(function(q){return inside(q,px,py,r)})[0]}
+function fly(b,vx,vy){b.l=null;b.free=true;b.vx=vx;b.vy=vy;
+ b.skip=[].filter.call(document.querySelectorAll(solids),function(e){return touching(e,b.x,b.y,rad(b.v))})}
+function inside(q,px,py,r){return q.width&&px+r*.7>q.left&&px-r*.7<q.right&&py+r*.8>q.top&&py-r*.8<q.bottom}
+function apart(a,b){return (rad(a.v)+rad(b.v))*.9}
+/* the shovelled ball pushes every ball in front of it, and those push the next ones */
+function shoveAhead(first,to,d){var edge=to,prev=first;
+ balls.filter(function(o){return o!==first&&o.l===first.l&&(o.x-first.x)*d>0}).sort(function(a,b){return(a.x-b.x)*d}).forEach(function(o){
+  var min=edge+d*apart(prev,o);
+  if((min-o.x)*d>0){o.a+=(min-o.x)/rad(o.v);o.x=min;if(o.x<o.l.x||o.x>o.l.x+o.l.w)fly(o,d*60,0)}
+  edge=o.x;prev=o});
+}
+/* thrown, dragged and sliding balls knock into the ones resting on a line */
+function knock(dt){
+ balls.forEach(function(o){if(!o.l)return;
+  if(o.slide){o.x+=o.slide*dt;o.a+=o.slide*dt/rad(o.v);o.slide*=Math.pow(.04,dt);o.v+=take(o.l,o.x,2);if(Math.abs(o.slide)<8)o.slide=0}
+  balls.forEach(function(b){if(b===o)return;var dx=o.x-b.x,gap=apart(o,b),q=Math.hypot(dx,o.y-b.y);if(q>=gap)return;
+   var side=dx<0?-1:1;
+   if(b.free){o.slide=Math.max(-320,Math.min(320,b.vx*.6+side*60));b.vx=-b.vx*.25-side*40;b.vy=-Math.abs(b.vy)*.3}
+   else if(b===grab||b.l===o.l){o.x+=side*(gap-q)*(b===grab||b===push?1:.5);if(b.slide){o.slide=b.slide*.8;b.slide*=.3}}
+  });
+  if(o.x<o.l.x||o.x>o.l.x+o.l.w)fly(o,o.slide||(o.x<o.l.x?-60:60),0);
+ });
+}
+function shovel(dx){if(!on)return;
+ if(Math.abs(dx)<1)return;var d=dx>0?1:-1;
+ var ledge=ledges.filter(function(l){return mouse.x>l.x-20&&mouse.x<l.x+l.w+20&&mouse.y>l.y-7&&mouse.y<l.y+28})[0];
+ if(!ledge){push=null;store=0;return}
+ if(push&&(push.l!==ledge||push.d!==d||Math.abs(mouse.x-push.x)>rad(push.v)+45))push=null;
+ if(!push){
+  balls.forEach(function(b){var gap=(b.x-mouse.x)*d;if(!push&&b.l===ledge&&gap>=0&&gap<rad(b.v)+12){push=b;b.d=d}});
+  if(!push){store+=take(ledge,mouse.x,3);if(store>30){push={l:ledge,v:store,d:d,x:mouse.x+d*9,y:ledge.y,a:0,vx:0,vy:0,free:false,
+    shape:Array.from({length:11},function(){return .82+Math.random()*.32})};balls.push(push);store=0}}
+ }
+ if(!push)return;
+ var r=rad(push.v),to=mouse.x+d*(r+3);
+ if((to-push.x)*d>0){shoveAhead(push,to,d);push.a+=(to-push.x)/r;push.x=to;push.moved=performance.now();push.slide=0;push.idle=0;push.speed=Math.max(Math.abs(vel.x),(push.speed||0)*.6);push.v+=take(ledge,to,2)}
+ if(push.x<ledge.x||push.x>ledge.x+ledge.w){fly(push,d*60,0);push=null}
+}
+addEventListener('pointermove',function(e){
+ var dx=e.clientX-mouse.x,dy=e.clientY-mouse.y,dt=Math.max(8,e.timeStamp-vel.t)/1000;
+ if(mouse.x<0)dx=dy=0;
+ vel={x:dx/dt*.6+vel.x*.4,y:dy/dt*.6+vel.y*.4,t:e.timeStamp};mouse.x=e.clientX;mouse.y=e.clientY;
+ if(grab){grab.x=mouse.x;grab.y=mouse.y;grab.a+=dx*.02}else shovel(dx);
+ document.documentElement.classList.toggle('snow-grab',!grab&&!!ballAt(mouse.x,mouse.y));
+},{passive:true});
+var eat=false;
+addEventListener('pointerdown',function(e){
+ mouse.x=e.clientX;mouse.y=e.clientY;var b=ballAt(e.clientX,e.clientY);eat=!!b;if(!b)return;
+ e.preventDefault();grab=b;push=null;b.l=null;b.free=false;document.documentElement.classList.add('snow-hold');
+},true);
+function drop(e){if(!grab)return;var still=e.timeStamp-vel.t>90,cl=function(v){return Math.max(-1400,Math.min(1400,v))};
+ fly(grab,still?0:cl(vel.x),still?0:cl(vel.y));grab=null;document.documentElement.classList.remove('snow-hold','snow-grab')}
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+addEventListener('click',function(e){if(eat){e.preventDefault();e.stopPropagation();eat=false}},true);
+addEventListener('touchmove',function(e){if(grab)e.preventDefault()},{passive:false});
+/* a thrown ball turns into a heap wherever it lands */
+/* turn = which way the heap points: 0 up, -90 deg left side, 90 deg right side, 180 underneath */
+function splat(b,el,q,face){var r=rad(b.v),px=b.x,py=H,turn=0;
+ if(el){var half=function(len){return Math.min(r*2.6,len/2)},mid=function(v,a,z){var w=half(z-a);return Math.max(a+w,Math.min(z-w,v))};
+  if(face==='left'||face==='right'){px=face==='left'?q.left:q.right;py=mid(b.y,q.top,q.bottom);turn=face==='left'?-Math.PI/2:Math.PI/2;r=Math.min(r,(q.bottom-q.top)/5.2)}
+  else{px=mid(b.x,q.left,q.right);py=face==='bottom'?q.bottom:q.top;turn=face==='bottom'?Math.PI:0;r=Math.min(r,(q.right-q.left)/5.2)}}
+ var o=el&&el.getBoundingClientRect();
+ piles.push({el:el,dx:el?px-o.left:px,dy:el?py-o.top:0,r:r,turn:turn,born:performance.now()});if(piles.length>30)piles.shift();
+ for(var i=0;i<10;i++)flakes.push({x:b.x,y:b.y,r:1.8,s:50,d:0,px:(Math.random()-.5)*80})}
+/* a heap sits for 2s, then melts away: gone at 3.5s */
+function melt(p){return Math.max(0,Math.min(1,(performance.now()-p.born-2000)/1500))}
+function heap(p){var o=p.el&&p.el.getBoundingClientRect(),m=melt(p),w=p.r*2.6*(1+m*.15),h=p.r*.95*(1-m*.8);
+ x.save();x.globalAlpha=1-m;x.translate(p.el?o.left+p.dx:p.dx,p.el?o.top+p.dy:H);x.rotate(p.turn);
+ x.beginPath();x.moveTo(-w,0);
+ x.bezierCurveTo(-w*.8,-h*.5,-w*.55,-h*.2,-w*.4,-h*.55);
+ x.bezierCurveTo(-w*.15,-h*1.25,w*.2,-h*1.1,w*.4,-h*.5);
+ x.bezierCurveTo(w*.55,-h*.2,w*.85,-h*.4,w,0);
+ x.quadraticCurveTo(0,h*.08,-w,0);x.fill();x.restore()}
+function lump(b,r){var n=b.shape.length,pt=b.shape.map(function(k,i){var t=b.a+i/n*6.283;return[b.x+Math.cos(t)*r*k,b.y+Math.sin(t)*r*k*.92]});
+ function mid(i){var p=pt[i%n],q=pt[(i+1)%n];return[(p[0]+q[0])/2,(p[1]+q[1])/2]}
+ var m=mid(n-1);x.beginPath();x.moveTo(m[0],m[1]);
+ for(var i=0;i<n;i++){m=mid(i);x.quadraticCurveTo(pt[i][0],pt[i][1],m[0],m[1])}x.fill()}
+function rad(v){return Math.min(34,6+Math.sqrt(v/Math.PI)*.9)}
+function dot(px,py,r){x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+function draw(now){
+ var dt=Math.max(0,Math.min((now-last)/1000,.05));last=now;measure();x.clearRect(0,0,W,H);
+ x.fillStyle='rgba(240,249,255,.7)';
+ flakes.forEach(function(f){
+  var dx=f.x-mouse.x,dy=f.y-mouse.y,q=Math.hypot(dx,dy),old=f.y;
+  var R=140;if(q<R&&q>0){f.px+=dx/q*(R-q)*4*dt;f.y+=dy/q*(R-q)*3*dt}
+  f.px*=.94;f.x+=(f.d+f.px*4)*dt;f.y+=f.s*dt;
+  ledges.forEach(function(l){
+   var i=Math.floor((f.x-l.x)/STEP);if(i<0||i>=l.h.length)return;var top=l.y-l.h[i];
+   if(old<=top&&f.y>top&&l.h[i]<MAX){for(var k=-3;k<=3;k++)if(l.h[i+k]!==undefined)l.h[i+k]=Math.min(MAX,l.h[i+k]+f.r*(1-Math.abs(k)/4)*.5);f.y=H+9}
+  });
+  if(f.y>H){f.y=-5;f.x=Math.random()*W}if(f.x<0)f.x=W;if(f.x>W)f.x=0;
+  dot(f.x,f.y,f.r);
+ });
+ x.fillStyle='#eef1f4';
+ ledges.forEach(function(l){
+  for(var i=0;i<l.h.length;i++){if(!reduce&&l.h[i]<4)l.h[i]+=dt*.12}
+  /* rounded ends, uneven top and underside; thin wherever it was shovelled away */
+  var n=Math.ceil(l.w/6),top=[],low=[];
+  for(var k=0;k<=n;k++){var u=l.w*k/n,at=Math.min(l.h.length-1,u/STEP),a=Math.floor(at),z=Math.min(l.h.length-1,a+1),
+    v=l.h[a]+(l.h[z]-l.h[a])*(at-a),full=Math.min(1,v/7),end=Math.min(1,u/11,(l.w-u)/11),round=Math.sqrt(Math.max(0,end*(2-end))),
+    up=1+.22*Math.sin(u*.031+l.w)+.13*Math.sin(u*.087)+.06*Math.sin(u*.23),
+    down=Math.sin(u*.045+l.w*2)*1.8+Math.sin(u*.12)*.9,mid=l.y+1;
+   top.push([l.x+u,mid-v*up*round]);low.push([l.x+u,mid+(2+down*full)*round])}
+  var path=top.concat(low.reverse());
+  x.beginPath();x.moveTo(path[0][0],path[0][1]);
+  for(var q=1;q<path.length-1;q++)x.quadraticCurveTo(path[q][0],path[q][1],(path[q][0]+path[q+1][0])/2,(path[q][1]+path[q+1][1])/2);
+  x.closePath();x.fill();
+ });
+knock(dt);
+ piles=piles.filter(function(p){return melt(p)<1});piles.forEach(heap);
+ balls=balls.filter(function(b){
+  var r=rad(b.v);
+  if(b.l)b.y=b.l.y-r*.75;
+  else if(b.free){
+   b.vy+=1100*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.vx*dt/r;
+   var q,hit=[].filter.call(document.querySelectorAll(solids),function(e){var t=touching(e,b.x,b.y,r),k=b.skip.indexOf(e);if(!t&&k>-1)b.skip.splice(k,1);if(t&&k<0&&!q){q=t;return true}return false})[0];
+   if(hit){var ox=b.x-b.vx*dt,oy=b.y-b.vy*dt;
+    splat(b,hit,q,oy+r*.8<=q.top?'top':ox+r*.7<=q.left?'left':ox-r*.7>=q.right?'right':oy-r*.8>=q.bottom?'bottom':'top');return false}
+   if(b.y>H-r){splat(b,null);return false}
+   if(b.x<r||b.x>W-r){b.x=Math.max(r,Math.min(W-r,b.x));b.vx=0}
+  }
+  /* left alone on a line: melts from 4s, gone at 5.5s */
+  b.idle=(b===grab||b.free||b.slide)?0:(b.idle||0)+dt;
+  var age=Math.max(0,Math.min(1,(b.idle-4)/1.5));if(age>=1){if(b===push)push=null;return false}
+  /* glide: the drawn ball eases after its real spot */
+  if(b.sx===undefined||!b.l){b.sx=b.x}else b.sx+=(b.x-b.sx)*(1-Math.exp(-22*dt));
+  /* pushing stopped: squash, bounce back, and puff a little snow */
+  if(b.moved&&now-b.moved>60){b.moved=0;if(b.l){b.stop=now;
+   /* carry on forward: faster mouse, longer roll */
+   b.slide=(b.d||1)*Math.max(0,Math.min(380,(b.speed-80)*.45));b.speed=0;for(var k=0;k<6;k++)flakes.push({x:b.x+(b.d||1)*r,y:b.y+r*.4,r:1.4,s:35,d:0,px:(b.d||1)*(8+Math.random()*30)})}}
+  var t=b.stop?(now-b.stop)/1000:9,w=t<.7?Math.sin(t*20)*Math.exp(-t*6):0,real=b.x;
+  b.x=b.sx;x.save();x.translate(b.x+(b.d||1)*w*3,b.y+r);x.scale(1+w*.22,1-w*.22);x.translate(-b.x,-b.y-r);
+  x.globalAlpha=1-age;x.translate(b.x,b.y+r);x.scale(1+age*.25,1-age*.7);x.translate(-b.x,-b.y-r);
+  x.fillStyle='#eef1f4';lump(b,r);x.fillStyle='rgba(150,165,185,.3)';dot(b.x+Math.cos(b.a)*r*.4,b.y+Math.sin(b.a)*r*.4,r*.2);
+  x.restore();b.x=real;
+  return true;
+ });
+ if(flakes.length>220)flakes.splice(110,flakes.length-220);
+ if(running&&!reduce)raf=requestAnimationFrame(draw);
+}
+size();addEventListener('resize',function(){size();if(reduce&&on)draw(0)});
+if(reduce)addEventListener('scroll',function(){if(on)draw(0)});
+/* off = the loop stops completely, so it costs nothing on slow devices */
+var btn=document.getElementById('snow-toggle');
+/* fade in and out; the loop keeps drawing until the fade-out ends */
+c.style.transition=reduce?'none':'opacity .8s ease';
+function stop(){running=false;cancelAnimationFrame(raf);c.style.display='none';balls=[];piles=[]}
+function apply(first){clearTimeout(fadeTimer);cancelAnimationFrame(raf);btn.setAttribute('aria-pressed',on);btn.title=on?'Turn snow off':'Turn snow on';
+ if(!on){push=grab=null;document.documentElement.classList.remove('snow-grab','snow-hold');
+  c.style.opacity=0;if(first===true||reduce)return stop();fadeTimer=setTimeout(stop,800)}
+ else{if(c.style.display==='none'||first===true){c.style.opacity=0;c.style.display='';void c.offsetWidth}c.style.opacity=1;running=true}
+ last=performance.now();if(reduce)draw(last);else raf=requestAnimationFrame(draw)}
+btn.addEventListener('click',function(){on=!on;try{localStorage.setItem('oyaa-snow',on?'on':'off')}catch(e){}apply()});
+document.fonts.ready.then(function(){apply(true)});
+})();
+</script>
+<script>
+(function(){
+/* filename (without .mp3) : [title, artist]. Fix or fill in artists here. */
+var SONGS={
+"gdee-alice":["Alice","GDEE"],"GDEE - Loving-Loving (Sa Piling Mo) ft. Uncl Choi (Official Lyric Visualizer)":["Loving-Loving","GDEE",42249082],
+"6cyclemind - Upside Down (Lyrics)":["Upside Down","6cyclemind"],"Bawat Piyesa (Secret Verse Ver.) (feat. syd hartha)":["Bawat Piyesa","Munimuni",10738879],
+"Ben&Ben - Lifetime (Reimagined)":["Lifetime","Ben&Ben"],"Borrowed Time":["Borrowed Time",""],"Chasing Pavements":["Chasing Pavements","Adele"],
+"Dito Sa'kin":["Dito Sa'kin",""],"Faouzia - UNETHICAL (Official Music Video)":["UNETHICAL","Faouzia"],"Isa lang":["Isa Lang","Arthur Nery"],
+"Kalapastangan":["Kalapastangan","fitterkarma"],"Kung Tayo":["Kung Tayo",""],"Pag-Ibig ay Kanibalismo II":["Pag-ibig ay Kanibalismo II","fitterkarma"],
+"Pahintulot":["Pahintulot","Shirebound"],"Panaginip":["Panaginip",""],"Rebound":["Rebound","Silent Sanctuary",8985042],"Sailor Song":["Sailor Song","Gigi Perez"],"seasons":["seasons",""],
+"SHEAN - ako ang bagyo (Official Video)":["ako ang bagyo","SHEAN"],"Skusta Clee - Nasan Ka Na Ba Saucy Island":["Nasan Ka Na Ba","Skusta Clee"],
+"Tadhana":["Tadhana","Up Dharma Down"],"The Man Who Can't Be Moved":["The Man Who Can't Be Moved","The Script"],"Umaasa":["Umaasa","Calein"],"Who Knows":["Who Knows","Daniel Caesar"]};
+var audio=document.getElementById('background-music'),list=document.getElementById('ly-list'),head=document.getElementById('ly-title');
+var lines=[],cur=-1,key='',offset=0,token=0;
+function clean(s){return (s||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function msg(t){list.innerHTML='';var p=document.createElement('p');p.textContent=t;list.appendChild(p)}
+function parse(t){var out=[];t.split('\n').forEach(function(row){var m,re=/\[(\d+):(\d+(?:\.\d+)?)\]/g,times=[];while((m=re.exec(row)))times.push(m[1]*60+ +m[2]);
+ var text=row.replace(/\[[^\]]*\]/g,'').trim();times.forEach(function(s){out.push({t:s,text:text||'♪'})})});return out.sort(function(a,b){return a.t-b.t})}
+function show(arr){list.innerHTML='';lines=arr;cur=-1;arr.forEach(function(l){var p=document.createElement('p');p.textContent=l.text;list.appendChild(p)});list.scrollTop=0;tick()}
+function duration(){return new Promise(function(ok){if(audio.duration)return ok(audio.duration);audio.preload='metadata';audio.addEventListener('loadedmetadata',function(){ok(audio.duration)},{once:true})})}
+function load(){
+ var file=decodeURIComponent((audio.getAttribute('src')||'').split('/').pop()).replace(/\.mp3$/i,'');
+ if(!file||file===key)return;key=file;var mine=++token,s=SONGS[file]||[file,''];lines=[];
+ offset=0;try{offset=+localStorage.getItem('ly:'+file)||0}catch(e){}
+ head.textContent=s[0]+(s[1]?' – '+s[1]:'');msg('Loading lyrics…');
+ /* your own file wins: assets/lyrics/<same name as the song>.lrc */
+ fetch('assets/lyrics/'+encodeURIComponent(file)+'.lrc').then(function(r){return r.ok?r.text():null}).catch(function(){return null}).then(function(own){
+  if(mine!==token)return;if(own)return show(parse(own));
+  /* a third value in SONGS is an exact LRCLIB track number */
+  if(s[2])return byId(s[2]).then(function(h){if(mine!==token)return;if(!h.syncedLyrics)return msg('That LRCLIB track has no synced lyrics.');show(parse(h.syncedLyrics))});
+  return Promise.all([fetch('https://lrclib.net/api/search?q='+encodeURIComponent(s[0]+' '+s[1])).then(function(r){return r.json()}),duration()]).then(function(v){
+   if(mine!==token)return;var hit=best(v[0],s,v[1]);
+   if(!hit)return msg('No synced lyrics found for this version.');
+   head.textContent=s[0]+' – '+hit.artistName;show(parse(hit.syncedLyrics));
+  });
+ }).catch(function(){if(mine===token){key='';msg('Couldn’t load lyrics. Press play to try again.')}});
+}
+/* type checkLyrics() in the browser console to test every song */
+window.checkLyrics=async function(){var rows=[];
+ for(var file in SONGS){var s=SONGS[file],row={song:file,result:'none found'};
+  try{
+   var dur=await new Promise(function(ok,no){var a=new Audio();a.preload='metadata';a.onloadedmetadata=function(){ok(a.duration)};a.onerror=function(){no(Error('mp3 did not load'))};a.src='assets/music/'+encodeURIComponent(file)+'.mp3'});
+   var own=await fetch('assets/lyrics/'+encodeURIComponent(file)+'.lrc');
+   if(own.ok)row.result='your .lrc file';
+   else if(s[2]){var h=await byId(s[2]);if(h.syncedLyrics){row.result='found (by track number)';row.secondsOff=Math.round(Math.abs(h.duration-dur)*10)/10}}
+   else{var list=await (await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(s[0]+' '+s[1]))).json(),hit=best(list,s,dur);
+    if(hit){row.result='found';row.artist=hit.artistName;row.secondsOff=Math.round(Math.abs(hit.duration-dur)*10)/10}}
+  }catch(e){row.result='error: '+e.message}
+  rows.push(row);console.log(rows.length+'/24',file,row.result)}
+ console.table(rows)};
+function byId(id){return fetch('https://lrclib.net/api/get/'+id).then(function(r){if(!r.ok)throw Error('LRCLIB '+r.status);return r.json()})}
+function best(list,s,dur){var limit=s[1]?4:2;
+ return list.filter(function(h){var a=clean(h.artistName),b=clean(s[1]);return h.syncedLyrics&&clean(h.trackName).indexOf(clean(s[0]))>-1&&(!b||a.indexOf(b)>-1)&&Math.abs(h.duration-dur)<=limit})
+  .sort(function(a,b){return Math.abs(a.duration-dur)-Math.abs(b.duration-dur)})[0]}
+function tick(){var t=audio.currentTime+offset,i=-1;while(i+1<lines.length&&lines[i+1].t<=t)i++;if(i===cur)return;
+ if(list.children[cur])list.children[cur].className='';cur=i;var p=list.children[i];if(p){p.className='on';list.scrollTo({top:p.offsetTop-list.clientHeight/2+p.offsetHeight/2,behavior:'smooth'})}else list.scrollTop=0}
+function nudge(d){offset+=d;try{localStorage.setItem('ly:'+key,offset)}catch(e){}cur=-2;tick()}
+document.getElementById('ly-early').onclick=function(){nudge(.5)};document.getElementById('ly-late').onclick=function(){nudge(-.5)};
+audio.addEventListener('timeupdate',tick);audio.addEventListener('loadstart',load);audio.addEventListener('play',load);load();
+/* end the lyrics box where the YouTube line starts, so mini games line up with it */
+var box=document.getElementById('lyrics'),yt=document.querySelectorAll('#lines a.line')[2];
+function fit(){box.style.height=innerWidth>=1050?Math.max(220,yt.getBoundingClientRect().top-box.getBoundingClientRect().top-16)+'px':''}
+addEventListener('resize',fit);document.fonts.ready.then(fit);fit();
+new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body>
 </html>
