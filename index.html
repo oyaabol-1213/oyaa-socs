@@ -39,7 +39,6 @@
   .intro-stage canvas { display: block; width: 100%; height: 100%; }
   .intro-caption { position: absolute; left: 0; right: 0; padding: 0 1rem; text-align: center; font-size: 1.35rem; color: var(--soft); }
   .intro-down { position: absolute; bottom: 1.75rem; left: calc(50% - .45rem); width: .9rem; height: .9rem; border: solid var(--red); border-width: 0 3px 3px 0; transform: rotate(45deg); }
-  .music-nudge { position: fixed; z-index: 10001; bottom: 1rem; right: 1rem; padding: .5rem .9rem; border: 1px solid var(--red); background: #000; color: var(--text); font: 800 1rem "Big Shoulders Display", sans-serif; cursor: pointer; }
   .intro-videos { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
   .intro-enter:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
   .countdown { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; margin: .75rem 0; font-size: 1.1rem; color: var(--soft); }
@@ -673,6 +672,15 @@
   } else {
     previewVideos.forEach(playPreview);
   }
+  setInterval(function () {
+    if (document.hidden || clipDialog.open || document.documentElement.classList.contains("intro-loading")) return;
+    previewVideos.forEach(function (video) {
+      var box = video.getBoundingClientRect();
+      if (!video.paused || box.bottom < 0 || box.top > window.innerHeight || box.right < 0 || box.left > window.innerWidth) return;
+      if (video.error) video.load();
+      playPreview(video);
+    });
+  }, 2500);
   function refreshPreviews() {
     if (previewObserver) {
       previewVideos.forEach(function (video) {
@@ -760,7 +768,7 @@
       v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto"; v.src = source.src;
       holder.appendChild(v);
       if (!reduce) v.play().catch(function () {}); /* poster is drawn if a clip cannot play */
-      return { v: v, poster: poster };
+      return { v: v, poster: poster, src: source.src };
     });
     function resize() {
       var d = Math.min(window.devicePixelRatio || 1, 1.25);
@@ -823,26 +831,25 @@
     function startMusic() {
       return music.play().then(updateMusicVolume);
     }
-    /* browsers block sound until a tap, click or key press; scrolling does not count */
+    /* browsers block sound until a tap, click or key press (scrolling does not count),
+       so if it is blocked, start quietly on the first one, with no button */
     function askForMusic() {
-      var nudge = document.createElement("button");
-      nudge.type = "button"; nudge.className = "music-nudge"; nudge.textContent = "Tap for music ♪";
-      document.body.appendChild(nudge);
-      var events = ["click", "touchend", "keydown"];
-      function go() {
+      var events = ["pointerup", "click", "touchend", "keydown"];
+      function stop() { events.forEach(function (name) { document.removeEventListener(name, go, true); }); }
+      function go(e) {
         if (!done) return; /* stay silent while the OYAA screen is up */
-        events.forEach(function (name) { document.removeEventListener(name, go, true); });
-        nudge.remove();
-        if (music.paused && !activeClip) startMusic().catch(function (error) { console.error("Could not start background music:", error); });
+        if (musicToggle.contains(e.target)) { stop(); return; } /* the play button handles itself */
+        if (!music.paused || activeClip) return;
+        startMusic().then(stop).catch(function () {}); /* not allowed yet: wait for the next one */
       }
       events.forEach(function (name) { document.addEventListener(name, go, true); });
-      music.addEventListener("play", go, { once: true });
+      music.addEventListener("play", stop, { once: true });
     }
     function finish() {
       if (done) return;
       done = true;
       cancelAnimationFrame(raf);
-      clips.forEach(function (c) { c.v.pause(); });
+      clips.forEach(function (c) { c.v.pause(); c.v.removeAttribute("src"); c.v.load(); });
       document.documentElement.classList.remove("intro-loading");
       refreshPreviews();
       if (!played) { played = true; startMusic().catch(askForMusic); } /* later visits leave the music as it is */
@@ -853,7 +860,7 @@
       if (!done || window.scrollY > 0 || document.querySelector("dialog[open]") || (game && getComputedStyle(game).display !== "none")) return; /* a game is open */
       done = false;
       document.documentElement.classList.add("intro-loading");
-      if (!reduce) clips.forEach(function (c) { c.v.play().catch(function () {}); });
+      clips.forEach(function (c) { c.v.src = c.src; if (!reduce) c.v.play().catch(function () {}); });
       resize();
       /* start at the end of the scroll and move back only as far as you scroll */
       var max = introScreen.scrollHeight - introScreen.clientHeight;
@@ -883,6 +890,23 @@
       if ((e.key === "ArrowUp" || e.key === "PageUp" || e.key === "Home") && e.target === document.body) reopen();
     });
     window.addEventListener("resize", resize);
+    /* click or tap the OYAA screen: plays the zoom by itself, and that click is what allows the sound */
+    stage.style.cursor = "pointer";
+    stage.addEventListener("click", function () {
+      if (done) return;
+      if (!played && music.paused) { /* unlock the sound now, during the click (needed on iPhone) */
+        music.muted = true;
+        music.play().then(function () { if (!done) music.pause(); music.muted = false; updateMusicVolume(); }).catch(function () { music.muted = false; });
+      }
+      var from = introScreen.scrollTop, to = introScreen.scrollHeight - introScreen.clientHeight, start = null;
+      requestAnimationFrame(function glide(now) {
+        if (done) return;
+        if (start === null) start = now;
+        var t = Math.min(1, (now - start) / 1800);
+        introScreen.scrollTop = from + (to - from) * t;
+        if (t < 1) requestAnimationFrame(glide);
+      });
+    });
     document.fonts.load('900 100px "Big Shoulders Display"').finally(function () {
       resize(); introScreen.scrollTop = 0; introScreen.focus({ preventScroll: true });
       raf = requestAnimationFrame(frame);
