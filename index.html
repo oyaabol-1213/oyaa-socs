@@ -38,6 +38,16 @@
   .intro-stage { position: sticky; top: 0; height: 40%; overflow: hidden; background: #000; }
   .intro-stage canvas { display: block; width: 100%; height: 100%; }
   .intro-caption { position: absolute; left: 0; right: 0; padding: 0 1rem; text-align: center; font-size: 1.35rem; color: var(--soft); }
+  .intro-lock { position: absolute; bottom: 4.25rem; left: calc(50% - 1.9rem); display: grid; place-items: center; width: 3.8rem; height: 3.8rem; padding: 0; border: 2px solid var(--red); border-radius: 50%; background: #000; color: var(--red); cursor: pointer; animation: heartbeat 1.3s ease-in-out infinite; }
+  .intro-lock svg { width: 1.7rem; height: 1.7rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  @keyframes heartbeat {
+    0%, 40%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,31,61,.55); }
+    12% { transform: scale(1.14); }
+    24% { transform: scale(1); }
+    32% { transform: scale(1.09); }
+    75% { box-shadow: 0 0 0 1.1rem rgba(255,31,61,0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .intro-lock { animation: none; } }
   .intro-down { position: absolute; bottom: 1.75rem; left: calc(50% - .45rem); width: .9rem; height: .9rem; border: solid var(--red); border-width: 0 3px 3px 0; transform: rotate(45deg); }
   .intro-videos { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
   .intro-enter:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
@@ -337,6 +347,9 @@
     <div class="intro-stage" id="intro-stage">
       <canvas id="intro-canvas" role="img" aria-label="OYAA, filled with Blood Strike clips"></canvas>
       <p class="intro-caption" id="intro-caption">Brace yourself for the incoming music and have fun<span class="countdown" role="timer"></span></p>
+      <button class="intro-lock" id="intro-lock" type="button" aria-label="Enter the site">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11M12 15v2"/></svg>
+      </button>
       <span class="intro-down" id="intro-down" aria-label="Scroll down"></span>
     </div>
   </div>
@@ -821,7 +834,7 @@
       else if (clip.poster.complete) cover(clip.poster, clip.poster.naturalWidth, clip.poster.naturalHeight, flip);
       ctx.globalCompositeOperation = "source-atop";
       ctx.globalAlpha = .28 * (1 - open); ctx.fillStyle = "#ff1f3d"; ctx.fillRect(0, 0, W, H);
-      caption.style.opacity = down.style.opacity = 1 - ease(0, .12, shown);
+      caption.style.opacity = down.style.opacity = document.getElementById("intro-lock").style.opacity = 1 - ease(0, .12, shown);
       /* slanted wipe that uncovers the real page */
       var x = wipe * 130;
       stage.style.clipPath = "polygon(" + x + "% 0, 100% 0, 100% 100%, " + (x - 25 * Math.min(1, wipe * 4)) + "% 100%)";
