@@ -890,14 +890,8 @@
       if ((e.key === "ArrowUp" || e.key === "PageUp" || e.key === "Home") && e.target === document.body) reopen();
     });
     window.addEventListener("resize", resize);
-    /* click or tap the OYAA screen: plays the zoom by itself, and that click is what allows the sound */
-    stage.style.cursor = "pointer";
-    stage.addEventListener("click", function () {
+    function glideIn() {
       if (done) return;
-      if (!played && music.paused) { /* unlock the sound now, during the click (needed on iPhone) */
-        music.muted = true;
-        music.play().then(function () { if (!done) music.pause(); music.muted = false; updateMusicVolume(); }).catch(function () { music.muted = false; });
-      }
       var from = introScreen.scrollTop, to = introScreen.scrollHeight - introScreen.clientHeight, start = null;
       requestAnimationFrame(function glide(now) {
         if (done) return;
@@ -906,6 +900,18 @@
         introScreen.scrollTop = from + (to - from) * t;
         if (t < 1) requestAnimationFrame(glide);
       });
+    }
+    /* 10 seconds before midnight on the OYAA screen: go to the main page by itself */
+    window.addEventListener("countdown-end", function () { glideIn(); });
+    /* click or tap the OYAA screen: plays the zoom by itself, and that click is what allows the sound */
+    stage.style.cursor = "pointer";
+    stage.addEventListener("click", function () {
+      if (done) return;
+      if (!played && music.paused) { /* unlock the sound now, during the click (needed on iPhone) */
+        music.muted = true;
+        music.play().then(function () { if (!done) music.pause(); music.muted = false; updateMusicVolume(); }).catch(function () { music.muted = false; });
+      }
+      glideIn();
     });
     document.fonts.load('900 100px "Big Shoulders Display"').finally(function () {
       resize(); introScreen.scrollTop = 0; introScreen.focus({ preventScroll: true });
@@ -920,11 +926,13 @@
 (function () {
   var target = new Date(2027, 0, 1).getTime(); /* midnight on the visitor's own clock */
   var stop = new Date(2027, 0, 2).getTime(); /* fireworks end when January 1 is over */
-  if (location.hash === "#finale") { target = Date.now() + 10000; stop = Infinity; } /* preview: the show starts in 10 seconds and keeps going */
-  var boxes = document.querySelectorAll(".countdown"), over = false;
+  if (location.hash === "#finale") { target = Date.now() + 15000; stop = Infinity; } /* preview: the show starts in 15 seconds and keeps going */
+  var boxes = document.querySelectorAll(".countdown"), over = false, before = 0;
   function two(n) { return (n < 10 ? "0" : "") + n; }
   function tick() {
     var s = Math.max(0, Math.ceil((target - Date.now()) / 1000));
+    if (s <= 10 && before > 10) window.dispatchEvent(new Event("countdown-end")); /* 10 seconds left */
+    before = s;
     over = s === 0;
     var parts = [[Math.floor(s / 86400), "days"], [Math.floor(s / 3600) % 24, "hours"], [Math.floor(s / 60) % 60, "mins"], [s % 60, "secs"]];
     var html = over ? "<strong>Happy New Year 2027!</strong>" :
@@ -939,6 +947,52 @@
   var colors = ["#ff1f3d", "#ffd36b", "#ffffff", "#ff7a3d", "#7db7ff", "#ff5fc8", "#9dff6b"];
   var rockets = [], sparks = [], on = true, raf = 0, last = 0, next = 0, W, H;
   function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  /* firework sounds, synthesised here so there are no audio files */
+  var ac = null, master = null, out, noise, lastPlayed = {}, slider = document.getElementById("music-volume");
+  function unlock() { /* browsers only allow sound after a tap, click or key press */
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!ac) {
+      ac = new Ctx(); out = ac.createDynamicsCompressor(); master = ac.createGain(); master.gain.value = on ? 1 : 0; out.connect(master); master.connect(ac.destination);
+      noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+      var d = noise.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ac.state !== "running") ac.resume().catch(function () {});
+  }
+  ["pointerdown", "touchend", "keydown"].forEach(function (n) { document.addEventListener(n, unlock, true); });
+  /* one sound: noise or a tone, through a filter, with a volume fade */
+  function voice(at, length, level, filter, from, to, pan, tone) {
+    var t = ac.currentTime + at, src = tone ? ac.createOscillator() : ac.createBufferSource(), g = ac.createGain();
+    var f = ac.createBiquadFilter(), end = g;
+    if (tone) { src.frequency.setValueAtTime(from, t); src.frequency.exponentialRampToValueAtTime(to, t + length); f.type = "lowpass"; f.frequency.value = 6000; }
+    else { src.buffer = noise; src.loop = true; f.type = filter; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + length); }
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(level, t + (tone ? length * .5 : .008)); g.gain.exponentialRampToValueAtTime(.0001, t + length);
+    src.connect(f); f.connect(g);
+    if (ac.createStereoPanner) { end = ac.createStereoPanner(); end.pan.value = pan; g.connect(end); }
+    end.connect(out);
+    src.start(t, tone ? undefined : Math.random()); src.stop(t + length + .05);
+  }
+  function sound(kind, x) {
+    var vol = Math.min(2, Number(slider.value) / .2); /* follows the site's volume slider */
+    if (!ac || ac.state !== "running" || !vol || document.hidden) return;
+    if (!over) return; /* sound only once the countdown has hit zero */
+    var gap = { whistle: 260, boom: 110, crackle: 300, sizzle: 500, fountain: 600, word: 1000 }[kind], now = Date.now();
+    if (now - (lastPlayed[kind] || 0) < gap) return;
+    lastPlayed[kind] = now;
+    var pan = x === undefined ? 0 : x / W * 1.6 - .8, v = vol, i;
+    if (kind === "whistle") voice(0, .7, .05 * v, "", 500 + Math.random() * 300, 1800, pan, true);
+    if (kind === "boom" || kind === "word") {
+      var big = kind === "word" ? 1.5 : .7 + Math.random() * .5;
+      voice(0, 1.3 * big, .5 * v * big, "lowpass", 900, 60, pan);
+      voice(0, .5 * big, .35 * v, "", 110, 38, pan, true);
+      voice(0, .12, .25 * v, "highpass", 1500, 900, pan);
+    }
+    if (kind === "crackle" || kind === "word") for (i = 0; i < 22; i++) voice(.15 + Math.random() * 1.1, .03, (.06 + Math.random() * .14) * v, "highpass", 2500 + Math.random() * 3000, 2000, pan);
+    if (kind === "sizzle") voice(.1, 1.8, .07 * v, "bandpass", 6000, 2500, pan);
+    if (kind === "fountain") voice(0, .9, .08 * v, "bandpass", 1800 + Math.random() * 1200, 900, pan);
+  }
+
   /* burst styles: round peony, ring, golden willow, two-colour and crackle */
   function pick() { return colors[Math.random() * colors.length | 0]; }
   function burst(x, y, big) {
@@ -951,9 +1005,13 @@
       sparks.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color: i % 2 ? second : color,
         fade: type === 2 ? .007 : .012, fall: type === 2 ? .045 : .035, crackle: type === 4 });
     }
+    sound("boom", x);
+    if (type === 4) sound("crackle", x);
+    if (type === 2) sound("sizzle", x);
     if (big) { ctx.globalAlpha = .06; ctx.fillStyle = color; ctx.fillRect(0, 0, W, H); } /* the sky lights up */
   }
   function launch() {
+    sound("whistle");
     rockets.push({ x: W * (.06 + Math.random() * .88), y: H + Math.random() * (over ? 120 : 0), top: H * (.06 + Math.random() * .46), speed: H / 85 + Math.random() * 3 });
   }
   /* "2027" made of sparks: sample the text once per show-size, then fly sparks into those points */
@@ -987,6 +1045,7 @@
   function jets(now, step) {
     if (sparks.length > 2600) return; /* no pauses, only a limit for slower devices */
     var count = W < 700 ? 3 : 6;
+    sound("fountain");
     for (var i = 0; i < count; i++) {
       var x = W * (i + .5) / count, color = ["#ff5fc8", "#ffd36b", "#9dff6b", "#ffffff"][i % 4];
       for (var fan = -1; fan <= 1; fan++) {
@@ -1014,7 +1073,7 @@
     if (show) {
       jets(now, step);
       if (!nextWord) nextWord = now + 2000;
-      if (now > nextWord) { word = make2027(); nextWord = now + 9000; }
+      if (now > nextWord) { word = make2027(); sound("word"); nextWord = now + 9000; }
     } else { word = null; nextWord = 0; }
     if (word) drawWord(step * 16.7);
     rockets = rockets.filter(function (r) {
@@ -1038,12 +1097,22 @@
     ctx.globalCompositeOperation = "source-over";
     raf = requestAnimationFrame(frame);
   }
+  var fadeTimer = 0;
   function apply() {
-    cancelAnimationFrame(raf);
-    rockets = []; sparks = []; last = 0; word = null; nextWord = 0; ctx.clearRect(0, 0, W, H);
+    clearTimeout(fadeTimer);
     button.setAttribute("aria-pressed", on);
     button.title = on ? "Turn fireworks off" : "Turn fireworks on";
-    if (on && !reduce) raf = requestAnimationFrame(frame);
+    if (master) master.gain.setTargetAtTime(on ? 1 : 0, ac.currentTime, .25); /* sound fades too */
+    canvas.style.transition = "opacity .9s ease";
+    canvas.style.opacity = on ? 1 : 0;
+    if (on) {
+      if (!raf && !reduce) { last = 0; raf = requestAnimationFrame(frame); }
+    } else {
+      fadeTimer = setTimeout(function () { /* stop once it has faded out */
+        cancelAnimationFrame(raf); raf = 0;
+        rockets = []; sparks = []; word = null; nextWord = 0; ctx.clearRect(0, 0, W, H);
+      }, 900);
+    }
   }
   button.addEventListener("click", function () {
     on = !on;
